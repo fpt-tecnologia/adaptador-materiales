@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adaptador de materiales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de producción, directa, para el equipo de marketing.
+   IDEA: una hoja de imposición de imprenta: el arte maestro reacomodado en cada medida pedida.
+   PICTURE: la mesa de pruebas con cada material a su proporción real.
+   COLOUR and TYPE: morado Planet dominante, amarillo de acento, blanco; Montserrat.
+   LAYOUT: barra de pasos arriba, panel de capas a la izquierda, mesa de pruebas a la derecha. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f9,#120b1d);--card:light-dark(#fff,#1d1430);--ink:light-dark(#1b1230,#efeaf7);--mute:light-dark(#6b6280,#a99fbe);--line:light-dark(#e3dcee,#33274a);--pf:#5b2a8c;--pf2:light-dark(#5b2a8c,#b48ae6);--y:#fdd000;--warn:light-dark(#a35a00,#ffb44d);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:700;cursor:pointer}
+button.pri{background:var(--pf);border-color:var(--pf);color:#fff}button.y{background:var(--y);border-color:var(--y);color:#1b1230}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label.drop:focus-within{outline:3px solid var(--y);outline-offset:2px}
+input[type=text],input[type=number],select,textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;width:100%}
+.mute{color:var(--mute)}.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--pf);color:#fff;padding:22px max(4vw,16px) 0}
+.top h1{font-size:clamp(26px,3.4vw,40px);font-weight:900}
+.top p{margin:6px 0 0;max-width:70ch;color:#e6d9f5}
+.steps{display:flex;gap:6px;overflow-x:auto;margin-top:18px}
+.steps span{flex:none;padding:10px 14px;border-radius:10px 10px 0 0;background:#ffffff1f;font-weight:700;font-size:14px}
+.steps span.on{background:var(--bg);color:var(--ink)}
+.steps b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--y);color:#1b1230;margin-right:6px;font-size:12px}
+</style>
+<header class="top">
+  <h1>Adaptador de materiales de campaña</h1>
+  <p>Sube el Excel de especificaciones y el arte maestro por capas. La página acomoda el mismo arte en cada medida pedida y entrega un ZIP con cada archivo nombrado por sitio.</p>
+  <nav class="steps" aria-label="Pasos"><span id="st1" class="on"><b>1</b>Excel de specs</span><span id="st2"><b>2</b>Capas del arte</span><span id="st3"><b>3</b>Revisar y ajustar</span><span id="st4"><b>4</b>Exportar ZIP</span></nav>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;padding:20px max(4vw,16px)}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.panel h2{font-size:18px;font-weight:800;margin-bottom:10px}
+label.drop{display:block;border:2px dashed var(--pf2);border-radius:12px;padding:16px;text-align:center;cursor:pointer;font-weight:700}
+label.drop input{position:absolute;opacity:0;width:1px;height:1px}
+label.drop.over{background:#5b2a8c22}
+.stat{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.stat span{background:var(--bg);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
+.layer{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:6px}
+.layer .h{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.layer .h strong{font-size:15px}
+.layer .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.layer input[type=color]{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;padding:2px;background:var(--bg)}
+.chip{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--y);color:#1b1230}
+.sw{display:flex;align-items:center;gap:6px;font-size:14px}
+.sw input{width:20px;height:20px}
+.filebtn{position:relative;overflow:hidden;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-weight:700;font-size:14px;cursor:pointer}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+</style>
+<main class="wrap">
+<aside>
+  <section class="panel" aria-labelledby="h-xl">
+    <h2 id="h-xl">1 · Excel de especificaciones</h2>
+    <label class="drop" id="dropXl">Arrastra el .xlsx o haz clic para elegirlo<input type="file" id="fXl" accept=".xlsx,.xls,.xlsm"></label>
+    <p class="small mute" id="xlName">Cargado de ejemplo: 14 sitios de “Especificaciones Arrancando Motores 2026”.</p>
+    <div class="stat" id="xlStat"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-ly">
+    <h2 id="h-ly">2 · Capas del arte maestro</h2>
+    <p class="small mute" style="margin:0 0 6px">Sube cada elemento por separado (PNG con fondo transparente). Las capas de texto aceptan {CLUB}, {UBICACION}, {ID} y {PLAZA}.</p>
+    <div id="layers"></div>
+    <label class="sw" style="margin-top:8px">Margen de seguridad <input type="number" id="safe" min="0" max="20" step="1" value="5" style="width:80px"> %</label>
+  </section>
+</aside>
+
+<section>
+<style>
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+.bar h2{font-size:22px;font-weight:800}
+.filters{display:flex;gap:6px;overflow-x:auto}
+.filters button{min-height:36px;font-size:14px;padding:0 12px;flex:none}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;cursor:pointer;text-align:left}
+.card:hover{border-color:var(--pf2)}.card:focus-visible{outline:3px solid var(--y)}
+.thumb{height:150px;display:grid;place-items:center;background:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/14px 14px;border-radius:8px}
+.thumb canvas{max-width:100%;max-height:150px;box-shadow:0 2px 10px #0003}
+.card .n{font-weight:800;font-size:14px;line-height:1.25}
+.card .d{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.card .w{font-size:12px;color:var(--warn);font-weight:700}
+.card .ov{font-size:12px;font-weight:700;color:var(--pf2)}
+.skip{margin-top:20px}
+.skip table{width:100%;border-collapse:collapse;font-size:14px}
+.skip th,.skip td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.empty{padding:40px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:14px}
+</style>
+  <div class="panel">
+    <div class="bar"><h2 id="gridTitle">3 · Revisar y ajustar</h2><div class="filters" id="filters" role="group" aria-label="Filtrar por hoja"></div></div>
+    <p class="small mute" style="margin:0 0 12px">Cada prueba respeta la proporción real del sitio. Haz clic en una para mover o redimensionar sus elementos.</p>
+    <div class="grid" id="grid"></div>
+    <div class="skip" id="skipBox"></div>
+  </div>
+
+<style>
+.exp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+.exp label{display:grid;gap:4px;font-size:14px;font-weight:700}
+.prog{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:12px}
+.prog i{display:block;height:100%;width:0;background:var(--y);transition:width .2s}
+#expMsg{margin-top:8px;font-size:14px}
+</style>
+  <section class="panel" aria-labelledby="h-ex">
+    <h2 id="h-ex">4 · Exportar</h2>
+    <div class="exp">
+      <label>Resolución para medidas en metros<select id="dpi"><option value="30">30 dpi tamaño real (spec de impresión)</option><option value="15">15 dpi (prueba ligera)</option><option value="5">5 dpi (solo revisión)</option></select></label>
+      <label>Formato<select id="fmt"><option value="jpg">JPG</option><option value="png">PNG</option></select></label>
+      <label>Nombre de archivo<input type="text" id="pat" value="{ID} {CLUB} {FORMATO} {MEDIDA}"></label>
+      <button class="y" id="btnZip">Generar ZIP</button>
+    </div>
+    <p class="small mute" style="margin:8px 0 0">Carpetas por hoja del Excel. En DOOH se respeta el peso máximo que indique la columna de specs (por ejemplo 2 MB). Medidas mayores a 16,000 px por lado bajan su resolución y quedan anotadas en el reporte.</p>
+    <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+    <div id="expMsg" role="status"></div>
+  </section>
+
+<style>
+.tpl ol{padding-left:20px;margin:8px 0}
+.tpl li{margin-bottom:6px}
+.tpl code{background:var(--bg);padding:1px 6px;border-radius:6px;font-size:14px}
+.cols{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.cols span{border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:13px;font-weight:700}
+.cols span.req{background:var(--pf);border-color:var(--pf);color:#fff}
+</style>
+  <section class="panel tpl" aria-labelledby="h-tp">
+    <h2 id="h-tp">Cómo debería venir el Excel</h2>
+    <p style="margin:0">La página ya lee el Excel actual, pero con estos ajustes no habría que interpretar nada:</p>
+    <ol>
+      <li><strong>Ancho y alto en columnas separadas, con su unidad en otra columna</strong> (<code>px</code>, <code>m</code> o <code>cm</code>). Hoy vienen como “576x288”, “1440 PX”, “28.78m” o solo el número.</li>
+      <li><strong>Una fila por archivo a entregar.</strong> En Camiones y Metro MTY “# materiales” dice 5 u 8, pero no dice qué medida tiene cada pieza: hoy esas filas no se pueden generar.</li>
+      <li><strong>Specs en cada fila</strong>, sin celdas combinadas (dpi, tipo de archivo y peso máximo).</li>
+      <li><strong>Revisar el arrastre de celdas</strong>: en DOOH y Columnas la comunicación quedó como “Arrancando Motores 2027, 2028… 2045” por autollenado.</li>
+      <li><strong>Una columna “Nombre de archivo”</strong> si quieren un nombre exacto; si viene vacía se usa el patrón de exportación.</li>
+    </ol>
+    <div class="cols" aria-label="Columnas de la plantilla"><span class="req">ID</span><span>Medio</span><span>Formato</span><span class="req">Ancho</span><span class="req">Alto</span><span class="req">Unidad</span><span>DPI</span><span>Tipo de archivo</span><span>Peso máx (MB)</span><span>Club</span><span>Plaza</span><span>Ubicación</span><span>Vigencia</span><span>Nombre de archivo</span><span>Observaciones</span></div>
+    <button id="btnTpl">Descargar plantilla .xlsx</button> <span class="small mute" id="tplMsg"></span>
+  </section>
+</section>
+</main>
+
+<style>
+.dlg{position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:20;padding:12px}
+.dlg.open{display:grid}
+.box{background:var(--card);border-radius:16px;width:min(1100px,100%);max-height:calc(100vh - 24px);overflow:auto;padding:16px;display:grid;gap:12px}
+.box .hd{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.stage{position:relative;margin:auto;touch-action:none;user-select:none}
+.stage canvas{display:block;width:100%;height:100%}
+.bx{position:absolute;border:2px dashed #fff;outline:1px dashed #000;cursor:move;color:#fff;font:700 11px Montserrat,sans-serif;text-shadow:0 0 3px #000;padding:2px 4px}
+.bx.sel{border-color:var(--y);border-style:solid}
+.bx .hdl{position:absolute;right:-8px;bottom:-8px;width:18px;height:18px;border-radius:50%;background:var(--y);border:2px solid #1b1230;cursor:nwse-resize}
+.safe{position:absolute;border:1px dashed #fdd00099;pointer-events:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.aln{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:700}
+.aln button{min-height:36px;padding:0 10px}
+</style>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div class="box">
+    <div class="hd"><div><h3 id="dlgT" style="font-size:20px;font-weight:800"></h3><div class="small mute" id="dlgS"></div></div><button id="dlgX" aria-label="Cerrar">Cerrar</button></div>
+    <div id="stageWrap"><div class="stage" id="stage"></div></div>
+    <div class="aln" id="alnBox">Alineación de <span id="alnName">—</span>:<button data-a="l">Izquierda</button><button data-a="c">Centro</button><button data-a="r">Derecha</button></div>
+    <div class="acts"><button class="pri" id="dSave">Guardar para este material</button><button id="dAll">Usar este acomodo en todos los “<span id="clsName"></span>”</button><button id="dReset">Restablecer</button></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+
+/* ---------- Clases de proporción y acomodos base (fracciones del área segura) ---------- */
+const CLASSES={panoramico:'Panorámico',horizontal:'Horizontal',cuadrado:'Cuadrado',vertical:'Vertical'};
+const clsOf=r=>r>=2.6?'panoramico':r>=1.25?'horizontal':r>=0.8?'cuadrado':'vertical';
+const BASE={
+ panoramico:{logo:{x:0,y:.12,w:.15,h:.5,a:'l'},titular:{x:.18,y:.04,w:.44,h:.52,a:'l'},promo:{x:.18,y:.58,w:.44,h:.28,a:'l'},imagen:{x:.64,y:0,w:.36,h:1,a:'c'},legal:{x:.18,y:.89,w:.44,h:.11,a:'l'},sitio:{x:0,y:.78,w:.15,h:.2,a:'l'}},
+ horizontal:{logo:{x:0,y:0,w:.28,h:.15,a:'l'},titular:{x:0,y:.22,w:.52,h:.38,a:'l'},promo:{x:0,y:.62,w:.52,h:.2,a:'l'},imagen:{x:.54,y:.06,w:.46,h:.94,a:'c'},legal:{x:0,y:.9,w:.52,h:.08,a:'l'},sitio:{x:.6,y:0,w:.4,h:.07,a:'r'}},
+ cuadrado:{logo:{x:.3,y:0,w:.4,h:.12,a:'c'},titular:{x:0,y:.15,w:1,h:.24,a:'c'},imagen:{x:.12,y:.41,w:.76,h:.36,a:'c'},promo:{x:0,y:.79,w:1,h:.13,a:'c'},legal:{x:0,y:.94,w:1,h:.06,a:'c'},sitio:{x:0,y:0,w:.28,h:.06,a:'l'}},
+ vertical:{logo:{x:.2,y:0,w:.6,h:.09,a:'c'},titular:{x:0,y:.12,w:1,h:.2,a:'c'},imagen:{x:0,y:.34,w:1,h:.38,a:'c'},promo:{x:0,y:.75,w:1,h:.13,a:'c'},legal:{x:0,y:.92,w:1,h:.06,a:'c'},sitio:{x:0,y:.89,w:1,h:.03,a:'c'}}
+};
+let tpl=JSON.parse(JSON.stringify(BASE)), overrides={};
+try{const s=JSON.parse(localStorage.getItem('adp-tpl')||'null');if(s)tpl=s;}catch(e){}
+
+/* ---------- Capas ---------- */
+const mkCanvas=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};
+const phHero=mkCanvas(800,800,(g,w,h)=>{const cx=w/2,cy=h*.58,R=w*.42;g.lineCap='round';g.strokeStyle='#fdd000';g.lineWidth=46;g.beginPath();g.arc(cx,cy,R,Math.PI*.85,Math.PI*2.15);g.stroke();g.strokeStyle='#ffffff';g.lineWidth=10;for(let i=0;i<=10;i++){const a=Math.PI*.85+i*(Math.PI*1.3/10);g.beginPath();g.moveTo(cx+Math.cos(a)*(R-60),cy+Math.sin(a)*(R-60));g.lineTo(cx+Math.cos(a)*(R-95),cy+Math.sin(a)*(R-95));g.stroke()}const a=Math.PI*1.9;g.strokeStyle='#ffffff';g.lineWidth=22;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*(R-70),cy+Math.sin(a)*(R-70));g.stroke();g.fillStyle='#fdd000';g.beginPath();g.arc(cx,cy,40,0,7);g.fill();g.fillStyle='#ffffffcc';g.font='800 44px Montserrat,sans-serif';g.textAlign='center';g.fillText('IMAGEN PRINCIPAL',cx,h*.93)});
+const phLogo=mkCanvas(600,200,(g,w,h)=>{g.strokeStyle='#fff';g.lineWidth=8;g.setLineDash([22,14]);g.strokeRect(6,6,w-12,h-12);g.fillStyle='#fff';g.font='900 70px Montserrat,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('LOGO',w/2,h/2)});
+const L=[
+ {id:'fondo',name:'Fondo',kind:'image',img:null,color:'#5b2a8c',color2:'#2e1150',on:true,note:'Cubre todo el material'},
+ {id:'imagen',name:'Imagen principal',kind:'image',img:phHero,ph:true,on:true},
+ {id:'logo',name:'Logo',kind:'image',img:phLogo,ph:true,on:true},
+ {id:'titular',name:'Titular',kind:'text',text:'ARRANCANDO MOTORES',color:'#fdd000',weight:900,on:true},
+ {id:'promo',name:'Promoción',kind:'text',text:'0 inscripción + 0 anualidad',color:'#ffffff',weight:800,on:true},
+ {id:'legal',name:'Legal',kind:'text',text:'Vigencia del 7 de enero al 9 de febrero de 2026. Consulta términos y condiciones.',color:'#e6d9f5',weight:500,on:true},
+ {id:'sitio',name:'Dato del sitio',kind:'text',text:'{CLUB}',color:'#ffffff',weight:700,on:false}
+];
+try{const s=JSON.parse(localStorage.getItem('adp-txt')||'null');if(s)for(const l of L)if(s[l.id]){Object.assign(l,s[l.id])}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem('adp-tpl',JSON.stringify(tpl));const t={};for(const l of L)t[l.id]=l.kind==='text'?{text:l.text,color:l.color,on:l.on}:{color:l.color,color2:l.color2,on:l.on};localStorage.setItem('adp-txt',JSON.stringify(t))}catch(e){}};
+
+/* ---------- Render ---------- */
+const fill=(s,m)=>String(s||'').replace(/\{(\w+)\}/g,(_,k)=>m.fields[k.toUpperCase()]??'');
+function fitText(g,txt,b,weight,align){
+  const words=txt.split(/\s+/).filter(Boolean);if(!words.length)return;
+  let lo=4,hi=Math.max(6,b.h),best=null;
+  const lay=sz=>{g.font=`${weight} ${sz}px Montserrat,system-ui,sans-serif`;const lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(g.measureText(t).width<=b.w||!cur)cur=t;else{lines.push(cur);cur=w}}lines.push(cur);const wide=Math.max(...lines.map(l=>g.measureText(l).width));return{lines,ok:wide<=b.w&&lines.length*sz*1.08<=b.h}};
+  for(let i=0;i<18;i++){const mid=(lo+hi)/2,r=lay(mid);if(r.ok){best={sz:mid,lines:r.lines};lo=mid}else hi=mid}
+  if(!best)best={sz:lo,lines:lay(lo).lines};
+  g.font=`${weight} ${best.sz}px Montserrat,system-ui,sans-serif`;g.textBaseline='top';g.textAlign=align==='l'?'left':align==='r'?'right':'center';
+  const x=align==='l'?b.x:align==='r'?b.x+b.w:b.x+b.w/2,tot=best.lines.length*best.sz*1.08,y0=b.y+(b.h-tot)/2;
+  best.lines.forEach((l,i)=>g.fillText(l,x,y0+i*best.sz*1.08));
+}
+function layoutFor(m){const c=clsOf(m.W/m.H);return{cls:c,boxes:Object.assign({},tpl[c],overrides[m.key]||{})}}
+function render(m,cw,ch){
+  const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const g=cv.getContext('2d');
+  const bg=L[0];
+  if(bg.img){const s=Math.max(cw/bg.img.width,ch/bg.img.height);g.drawImage(bg.img,(cw-bg.img.width*s)/2,(ch-bg.img.height*s)/2,bg.img.width*s,bg.img.height*s)}
+  else{const gr=g.createLinearGradient(0,0,cw,ch);gr.addColorStop(0,bg.color);gr.addColorStop(1,bg.color2);g.fillStyle=gr;g.fillRect(0,0,cw,ch)}
+  const sp=(+$('#safe').value||0)/100,mx=cw*sp,my=ch*sp,sw=cw-2*mx,sh=ch-2*my;
+  const {boxes}=layoutFor(m);
+  for(const l of L.slice(1)){
+    if(!l.on)continue;const bb=boxes[l.id];if(!bb)continue;
+    const b={x:mx+bb.x*sw,y:my+bb.y*sh,w:bb.w*sw,h:bb.h*sh};
+    if(l.kind==='image'&&l.img){const iw=l.img.width,ih=l.img.height,s=Math.min(b.w/iw,b.h/ih),w=iw*s,h=ih*s;const x=bb.a==='l'?b.x:bb.a==='r'?b.x+b.w-w:b.x+(b.w-w)/2;g.drawImage(l.img,x,b.y+(b.h-h)/2,w,h)}
+    else if(l.kind==='text'){g.fillStyle=l.color;fitText(g,fill(l.text,m),b,l.weight,bb.a)}
+  }
+  return cv;
+}
+
+/* ---------- Lectura del Excel ---------- */
+const SAMPLE=[["OOH","NS1","OOH","CARTELERA",12.9,7.2,"m","CLUB TOLLOCAN","","PROLONGACION 5 DE MAYO #1529"],["OOH","NS4","OOH","CARTELERA",8,10,"m","CLUB SATÉLITE","","ESCULTORES NO. 127"],["OOH","NS12","OOH","MURO",7.75,9.25,"m","CLUB ALTOLIVO","","AV. QUERÉTARO 16"],["OOH","NS31","OOH","CARTELERA",9,1.85,"m","CLUB TORRECILLAS","","16 DE SEPTIEMBRE Y 103 PONIENTE"],["OOH","NS33","OOH","CARTELERA",20,3,"m","CLUB PUNTO RIO NILO","","AV RIO NILO Y AV CENTRAL"],["OOH","NS54","OOH","CARTELERA",4,6,"m","CLUB GRAN PLAZA MAZATLÁN","","Av. Rafael Buelna Tenorio 901"],["DOOH","NS1","DOOH","PANTALLA DIGITAL",576,288,"px","CLUB PLAZA DEL ÁNGEL","","Av. Adolfo López Mateos Sur 2375"],["DOOH","NS2","DOOH","PANTALLA DIGITAL",480,768,"px","CLUB CELTA","","Periférico y Av. Colón"],["DOOH","NS3","DOOH","PANTALLA DIGITAL",840,600,"px","CLUB ANDAMAR","","Bv. Adolfo Ruíz Cortines"],["DOOH","NS4","DOOH","PANTALLA DIGITAL",1500,450,"px","CLUB ACUEDUCTO","","Presidente Juárez esq. Aldama"],["DOOH","NS12","DOOH","PANTALLA DIGITAL",1920,1080,"px","CLUB CUMBRES","","Biógrafos 71"],["DOOH","NS18","DOOH","PANTALLA DIGITAL",512,768,"px","CLUB SANTA ISABEL","","Blvd. Galerías"],["PANTALLA AZTECA","NS1","DOOH","PANTALLA",1440,960,"px","GRAN SUR CDMX","","Periférico Sur 4121"],["TREN LIGERO GDL","NS6","OOH","PANTALLA",1536,570,"px","CLUB ESTADIO","","PERIFÉRICO NORTE"]];
+const DOOH_SPEC='JPG en un rango de 72 a 300 dpi y con peso máximo de 2MB ajustada a la medida en pixeles.';
+let mats=[],skipped=[],filter='Todas';
+function mkMat(o){const ratio=o.W/o.H;const mats0={...o,key:o.sheet+'|'+o.id+'|'+o.row};mats0.cls=clsOf(ratio);mats0.fields={CLUB:o.club||'',UBICACION:o.ubic||'',ID:o.id,PLAZA:o.plaza||'',FORMATO:o.formato||'',MEDIO:o.medio||''};return mats0}
+function loadSample(){mats=SAMPLE.map((r,i)=>mkMat({sheet:r[0],id:r[1],medio:r[2],formato:r[3],W:r[4],H:r[5],unit:r[6],club:r[7],plaza:r[8],ubic:r[9],specs:r[6]==='px'?DOOH_SPEC:'',qty:1,row:i,warn:[]}));skipped=[{sheet:'CAMIONES',id:'NS1–NS24',why:'Sin medidas: se arma con la plantilla del proveedor (5 piezas por camión).'},{sheet:'RADIO',id:'32 spots',why:'Audio MP3, no es material gráfico.'},{sheet:'CTV',id:'4 piezas',why:'Video de 20" / formatos de plataforma.'}];refresh()}
+
+function parseDim(v){if(v==null||v==='')return null;if(typeof v==='number')return{n:v,u:''};const s=String(v).toLowerCase().replace(',','.');const n=parseFloat(s.replace(/[^\d.]/g,''));if(isNaN(n))return null;return{n,u:/px/.test(s)?'px':/cm/.test(s)?'cm':/m/.test(s)?'m':''}}
+function readWorkbook(wb){
+  mats=[];skipped=[];
+  for(const name of wb.SheetNames){
+    if(/^instrucciones|^leeme|^readme/.test(norm(name)))continue;
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:''});
+    let hi=-1;for(let i=0;i<Math.min(rows.length,12);i++){const n=rows[i].map(norm);if(n.some(c=>c==='no. sitio'||c==='id')||(n.includes('formato')&&n.some(c=>/^(base|altura|pixeles|ancho|alto)$/.test(c)))){hi=i;break}}
+    if(hi<0){const n=Math.max(0,rows.filter(r=>r.some(c=>c!=='')).length-1);skipped.push({sheet:name,id:n+' filas',why:'La hoja no trae columnas de medida (ancho/alto, base/altura o píxeles).'});continue}
+    const H=rows[hi].map(norm),col=(...ks)=>{for(const k of ks){const i=H.indexOf(k);if(i>=0)return i}return -1};
+    const fmts=H.map((h,i)=>h==='formato'?i:-1).filter(i=>i>=0);
+    const C={id:col('no. sitio','id'),medio:col('medio'),fmt:fmts.length?fmts[fmts.length-1]:-1,fmt0:fmts.length>1?fmts[0]:-1,base:col('base','ancho'),alt:col('altura','alto'),px:col('pixeles','medida px'),unit:col('unidad'),dpi:col('dpi'),specs:col('specs adicionales','specs','especificaciones de material'),qty:col('# materiales'),club:col('club'),plaza:col('plaza'),ubic:col('ubicacion'),com:col('comunicacion'),fname:col('nombre de archivo'),peso:col('peso max (mb)','peso max'),tipo:col('tipo de archivo')};
+    let lastSpec='',coms=new Set(),n0=mats.length;
+    for(let r=hi+1;r<rows.length;r++){
+      const R=rows[r],g=i=>i>=0?R[i]:'';const id=String(g(C.id)).trim();
+      if(C.specs>=0&&String(g(C.specs)).trim())lastSpec=String(g(C.specs)).trim();
+      if(!id&&!String(g(C.fmt)).trim())continue;
+      if(String(g(C.com)).trim())coms.add(String(g(C.com)).trim());
+      let W,Hh,unit;
+      if(C.px>=0&&String(g(C.px)).trim()){const mm=String(g(C.px)).match(/(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)/i);if(mm){W=+mm[1];Hh=+mm[2];unit='px'}}
+      if(!W&&C.base>=0){const a=parseDim(g(C.base)),b=parseDim(g(C.alt));if(a&&b){W=a.n;Hh=b.n;unit=(C.unit>=0&&norm(g(C.unit)))||a.u||b.u||'m';if(unit==='cm'){W/=100;Hh/=100;unit='m'}}}
+      const qty=+g(C.qty)||1;
+      if(!W||!Hh){skipped.push({sheet:name,id:id||('fila '+(r+1)),why:'Sin medida legible'+(qty>1?` (${qty} piezas sin detalle de tamaño)`:'')+'.'});continue}
+      const warn=[];if(qty>1)warn.push(`Piden ${qty} piezas: se genera 1 versión`);if(unit==='m'&&(W>40||Hh>15))warn.push('Medida inusual: verificar');
+      const specs=String(g(C.specs)).trim()||lastSpec;
+      mats.push(mkMat({sheet:name,id:id||('F'+(r+1)),medio:String(g(C.medio)||g(C.fmt0)).trim(),formato:String(g(C.fmt)).trim(),W,H:Hh,unit,club:String(g(C.club)).trim(),plaza:String(g(C.plaza)).trim(),ubic:String(g(C.ubic)).trim(),specs,qty,row:r,warn,fname:String(g(C.fname)).trim(),dpi:+g(C.dpi)||0,peso:+g(C.peso)||0,tipo:norm(g(C.tipo))}));
+    }
+    if(coms.size>1)for(const m of mats.slice(n0))m.warn.push(`La comunicación cambia entre filas (${coms.size} variantes)`);
+  }
+  refresh();
+}
+const dz=$('#dropXl');
+['dragover','dragenter'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(e=>dz.addEventListener(e,()=>dz.classList.remove('over')));
+dz.addEventListener('drop',ev=>{ev.preventDefault();if(ev.dataTransfer.files[0])openXl(ev.dataTransfer.files[0])});
+$('#fXl').addEventListener('change',e=>e.target.files[0]&&openXl(e.target.files[0]));
+async function openXl(f){
+  if(typeof XLSX==='undefined'){$('#xlName').textContent='No se pudo cargar el lector de Excel. Revisa tu conexión y recarga.';return}
+  try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});overrides={};readWorkbook(wb);$('#xlName').textContent=f.name;step(3)}
+  catch(e){$('#xlName').textContent='No pude leer ese archivo: '+e.message}
+}
+
+/* ---------- UI de capas ---------- */
+function drawLayers(){
+  $('#layers').innerHTML=L.map(l=>`<div class="layer"><div class="h"><strong>${esc(l.name)}</strong>${l.id==='fondo'?'':`<label class="sw"><input type="checkbox" data-on="${l.id}" ${l.on?'checked':''}> Visible</label>`}</div>
+  ${l.kind==='text'?`<textarea rows="2" data-tx="${l.id}" aria-label="Texto de ${esc(l.name)}">${esc(l.text)}</textarea><div class="row"><input type="color" data-co="${l.id}" value="${l.color}" aria-label="Color de ${esc(l.name)}"><span class="small mute">Color del texto</span></div>`:
+  `<div class="row"><span class="filebtn">${l.img&&!l.ph?'Cambiar imagen':'Subir imagen'}<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-im="${l.id}" aria-label="Imagen de ${esc(l.name)}"></span>${l.img&&!l.ph?`<button data-rm="${l.id}">Quitar</button>`:''}${l.ph?'<span class="chip">ejemplo</span>':''}${l.id==='fondo'&&!l.img?`<input type="color" data-co="fondo" value="${l.color}" aria-label="Color 1 del fondo"><input type="color" data-co2="fondo" value="${l.color2}" aria-label="Color 2 del fondo">`:''}</div>${l.note?`<span class="small mute">${l.note}</span>`:''}`}</div>`).join('');
+}
+const byId=id=>L.find(l=>l.id===id);
+$('#layers').addEventListener('input',e=>{const t=e.target,d=t.dataset;
+  if(d.tx)byId(d.tx).text=t.value;else if(d.co)byId(d.co).color=t.value;else if(d.co2)byId(d.co2).color2=t.value;else return;saveLocal();queue()});
+$('#layers').addEventListener('change',e=>{const t=e.target,d=t.dataset;
+  if(d.on){byId(d.on).on=t.checked;saveLocal();queue()}
+  if(d.im&&t.files[0]){const img=new Image();img.onload=()=>{const l=byId(d.im);l.img=img;l.ph=false;drawLayers();step(2);queue()};img.src=URL.createObjectURL(t.files[0])}});
+$('#layers').addEventListener('click',e=>{const id=e.target.dataset.rm;if(!id)return;const l=byId(id);l.img=id==='imagen'?phHero:id==='logo'?phLogo:null;l.ph=!!l.img;drawLayers();queue()});
+$('#safe').addEventListener('input',()=>queue());
+
+/* ---------- Mesa de pruebas ---------- */
+const medida=m=>m.unit==='px'?`${m.W}x${m.H} px`:`${+m.W.toFixed(2)}x${+m.H.toFixed(2)} m`;
+let tq=null;const queue=()=>{clearTimeout(tq);tq=setTimeout(drawGrid,120)};
+function refresh(){
+  const sheets=['Todas',...new Set(mats.map(m=>m.sheet))];if(!sheets.includes(filter))filter='Todas';
+  $('#filters').innerHTML=sheets.map(s=>`<button aria-pressed="${s===filter}" data-f="${esc(s)}">${esc(s)} <span class="mute">${s==='Todas'?mats.length:mats.filter(m=>m.sheet===s).length}</span></button>`).join('');
+  const cl={};mats.forEach(m=>cl[m.cls]=(cl[m.cls]||0)+1);
+  $('#xlStat').innerHTML=`<span>${mats.length} materiales</span>`+Object.entries(cl).map(([k,v])=>`<span>${CLASSES[k]}: ${v}</span>`).join('')+(skipped.length?`<span style="color:var(--warn)">${skipped.length} sin generar</span>`:'');
+  $('#skipBox').innerHTML=skipped.length?`<h3 style="font-size:16px;margin-bottom:6px">No se generan automáticamente</h3><table class="stack"><thead><tr><th>Hoja</th><th>Sitio</th><th>Motivo</th></tr></thead><tbody>${skipped.map(s=>`<tr><td>${esc(s.sheet)}</td><td>${esc(s.id)}</td><td>${esc(s.why)}</td></tr>`).join('')}</tbody></table>`:'';
+  drawGrid();
+}
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;refresh()});
+function drawGrid(){
+  const list=mats.filter(m=>filter==='Todas'||m.sheet===filter);
+  if(!list.length){$('#grid').innerHTML='<div class="empty">Sube un Excel con columnas de medida para ver las pruebas.</div>';return}
+  $('#grid').innerHTML=list.map(m=>`<button class="card" data-k="${esc(m.key)}"><div class="thumb"></div><div class="n">${esc(m.sheet)} · ${esc(m.id)} · ${esc(m.club||m.formato)}</div><div class="d">${esc(m.formato)} · ${medida(m)} · ${CLASSES[m.cls]}</div>${overrides[m.key]?'<div class="ov">Acomodo propio</div>':''}${m.warn.map(w=>`<div class="w">${esc(w)}</div>`).join('')}</button>`).join('');
+  const cards=[...document.querySelectorAll('.card')];
+  cards.forEach((c,i)=>{const m=list[i],r=m.W/m.H,tw=r>=1?260:Math.round(150*r*1.6),th=Math.round(tw/r);c.querySelector('.thumb').append(render(m,Math.max(40,tw),Math.max(20,th)))});
+}
+$('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openEd(mats.find(m=>m.key===c.dataset.k))});
+
+/* ---------- Editor ---------- */
+let ed=null,sel='titular';
+function openEd(m){ed={m,boxes:JSON.parse(JSON.stringify(layoutFor(m).boxes))};$('#dlgT').textContent=`${m.sheet} · ${m.id} · ${m.club||m.formato}`;$('#dlgS').textContent=`${m.formato} · ${medida(m)} · acomodo ${CLASSES[m.cls]}`;$('#clsName').textContent=CLASSES[m.cls];$('#dlg').classList.add('open');step(3);drawEd();$('#dlgX').focus()}
+function drawEd(){
+  const m=ed.m,st=$('#stage'),maxW=Math.min(1060,window.innerWidth-56),maxH=window.innerHeight*.58,r=m.W/m.H;
+  let w=maxW,h=w/r;if(h>maxH){h=maxH;w=h*r}st.style.width=w+'px';st.style.height=h+'px';
+  const saveO=overrides[m.key];overrides[m.key]=ed.boxes;const cv=render(m,Math.round(w*1.5),Math.round(h*1.5));overrides[m.key]=saveO;if(!saveO)delete overrides[m.key];
+  const sp=(+$('#safe').value||0)/100;
+  st.innerHTML='';st.append(cv);const sf=document.createElement('div');sf.className='safe';Object.assign(sf.style,{left:sp*100+'%',top:sp*100+'%',right:sp*100+'%',bottom:sp*100+'%'});st.append(sf);
+  for(const l of L.slice(1)){if(!l.on)continue;const b=ed.boxes[l.id];const d=document.createElement('div');d.className='bx'+(sel===l.id?' sel':'');d.dataset.id=l.id;d.textContent=l.name;
+    Object.assign(d.style,{left:(sp+b.x*(1-2*sp))*100+'%',top:(sp+b.y*(1-2*sp))*100+'%',width:b.w*(1-2*sp)*100+'%',height:b.h*(1-2*sp)*100+'%'});
+    const hd=document.createElement('span');hd.className='hdl';d.append(hd);st.append(d)}
+  $('#alnName').textContent=byId(sel).name;
+}
+let drag=null;
+$('#stage').addEventListener('pointerdown',e=>{const d=e.target.closest('.bx');if(!d)return;sel=d.dataset.id;const st=$('#stage').getBoundingClientRect(),sp=(+$('#safe').value||0)/100;drag={id:sel,rs:e.target.classList.contains('hdl'),x:e.clientX,y:e.clientY,b:{...ed.boxes[sel]},sw:st.width*(1-2*sp),sh:st.height*(1-2*sp)};$('#stage').setPointerCapture(e.pointerId);document.querySelectorAll('.bx').forEach(x=>x.classList.toggle('sel',x===d));$('#alnName').textContent=byId(sel).name});
+$('#stage').addEventListener('pointermove',e=>{if(!drag)return;const dx=(e.clientX-drag.x)/drag.sw,dy=(e.clientY-drag.y)/drag.sh,b=ed.boxes[drag.id],o=drag.b;
+  if(drag.rs){b.w=Math.max(.03,Math.min(1-o.x,o.w+dx));b.h=Math.max(.03,Math.min(1-o.y,o.h+dy))}else{b.x=Math.max(-.2,Math.min(1-o.w+.2,o.x+dx));b.y=Math.max(-.2,Math.min(1-o.h+.2,o.y+dy))}
+  const sp=(+$('#safe').value||0)/100,d=document.querySelector(`.bx[data-id="${drag.id}"]`);Object.assign(d.style,{left:(sp+b.x*(1-2*sp))*100+'%',top:(sp+b.y*(1-2*sp))*100+'%',width:b.w*(1-2*sp)*100+'%',height:b.h*(1-2*sp)*100+'%'})});
+$('#stage').addEventListener('pointerup',()=>{if(drag){drag=null;drawEd()}});
+$('#alnBox').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;ed.boxes[sel].a=a;drawEd()});
+const closeEd=()=>{$('#dlg').classList.remove('open');ed=null};
+$('#dlgX').addEventListener('click',closeEd);
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeEd()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ed)closeEd()});
+$('#dSave').addEventListener('click',()=>{overrides[ed.m.key]=ed.boxes;closeEd();drawGrid()});
+$('#dAll').addEventListener('click',()=>{tpl[ed.m.cls]=ed.boxes;delete overrides[ed.m.key];saveLocal();closeEd();drawGrid()});
+$('#dReset').addEventListener('click',()=>{delete overrides[ed.m.key];tpl[ed.m.cls]=JSON.parse(JSON.stringify(BASE[ed.m.cls]));saveLocal();ed.boxes=JSON.parse(JSON.stringify(tpl[ed.m.cls]));drawEd();drawGrid()});
+window.addEventListener('resize',()=>{if(ed)drawEd()});
+
+/* ---------- Exportación ---------- */
+let dl=null;(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){dl=null}})();
+async function saveFile(name,blob){
+  if(dl){try{await dl.save({filename:name,data:blob});return 'Archivo listo: '+name}catch(e){return e&&e.code==='declined'?'Descarga cancelada.':'No se pudo guardar ('+(e?.code||e?.message||'error')+').'}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return 'Descarga iniciada: '+name;
+}
+const toBlob=(cv,type,q)=>new Promise(r=>cv.toBlob(r,type,q));
+const clean=s=>String(s).replace(/[\\/:*?"<>|#%&{}$!'@+`=]/g,'').replace(/\s+/g,' ').trim();
+$('#btnZip').addEventListener('click',async()=>{
+  if(typeof JSZip==='undefined'){$('#expMsg').textContent='No se pudo cargar el compresor ZIP. Recarga la página.';return}
+  if(!mats.length){$('#expMsg').textContent='No hay materiales para exportar.';return}
+  step(4);const btn=$('#btnZip');btn.disabled=true;const zip=new JSZip(),rep=[['Hoja','Sitio','Club','Formato','Medida pedida','Archivo','Pixeles','Peso KB','Notas']];
+  const dpiSel=+$('#dpi').value,fmt=$('#fmt').value,used=new Set();
+  for(let i=0;i<mats.length;i++){
+    const m=mats[i];$('#expMsg').textContent=`Generando ${i+1} de ${mats.length}: ${m.sheet} ${m.id}`;$('#progBar').style.width=(i/mats.length*100)+'%';
+    await new Promise(r=>setTimeout(r,0));
+    let W,H,notes=[...m.warn];
+    if(m.unit==='px'){W=Math.round(m.W);H=Math.round(m.H)}
+    else{let dpi=m.dpi||dpiSel;W=Math.round(m.W/.0254*dpi);H=Math.round(m.H/.0254*dpi);const k=Math.min(1,16000/W,16000/H,Math.sqrt(180e6/(W*H)));if(k<1){dpi=Math.floor(dpi*k);W=Math.round(m.W/.0254*dpi);H=Math.round(m.H/.0254*dpi);notes.push(`Resolución reducida a ${dpi} dpi por tamaño`)}else if(dpi!==30)notes.push(`${dpi} dpi`)}
+    const cv=render(m,W,H);
+    const wantPng=fmt==='png'||m.tipo==='png',maxMB=m.peso||+((m.specs.match(/(\d+(?:\.\d+)?)\s*mb/i)||[])[1]||0);
+    let blob=null;
+    if(wantPng)blob=await toBlob(cv,'image/png');
+    else{for(const q of [.92,.85,.78,.7,.6,.5]){blob=await toBlob(cv,'image/jpeg',q);if(!blob||!maxMB||blob.size<=maxMB*1048576)break}if(blob&&maxMB&&blob.size>maxMB*1048576)notes.push(`Supera ${maxMB} MB aun a calidad baja`)}
+    cv.width=cv.height=0;
+    if(!blob){notes.push('El navegador no pudo crear la imagen');rep.push([m.sheet,m.id,m.club,m.formato,medida(m),'',`${W}x${H}`,'',notes.join('; ')]);continue}
+    const tokens={ID:m.id,CLUB:m.club,FORMATO:m.formato,MEDIDA:m.unit==='px'?`${m.W}x${m.H}`:`${+m.W.toFixed(2)}x${+m.H.toFixed(2)}m`,MEDIO:m.medio,PLAZA:m.plaza,HOJA:m.sheet};
+    let base=clean(m.fname||$('#pat').value.replace(/\{(\w+)\}/g,(_,k)=>tokens[k.toUpperCase()]??''))||m.id,name=base,n=2;
+    const folder=clean(m.sheet)||'MATERIALES';while(used.has(folder+'/'+name))name=`${base} (${n++})`;used.add(folder+'/'+name);
+    const file=`${name}.${wantPng?'png':'jpg'}`;zip.folder(folder).file(file,blob);
+    rep.push([m.sheet,m.id,m.club,m.formato,medida(m),folder+'/'+file,`${W}x${H}`,Math.round(blob.size/1024),notes.join('; ')]);
+  }
+  for(const s of skipped)rep.push([s.sheet,s.id,'','','','','','','No generado: '+s.why]);
+  zip.file('reporte.csv','\ufeff'+rep.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\r\n'));
+  $('#expMsg').textContent='Comprimiendo…';
+  const out=await zip.generateAsync({type:'blob'},meta=>{$('#progBar').style.width=meta.percent+'%'});
+  $('#progBar').style.width='100%';
+  $('#expMsg').textContent=`${mats.length} materiales · ${(out.size/1048576).toFixed(1)} MB. `+await saveFile(`Materiales ${new Date().toLocaleDateString('es-MX').replace(/\//g,'-')}.zip`,out);
+  btn.disabled=false;
+});
+
+$('#btnTpl').addEventListener('click',async()=>{
+  if(typeof XLSX==='undefined'){$('#tplMsg').textContent='Lector de Excel no disponible.';return}
+  const hd=['ID','Medio','Formato','Ancho','Alto','Unidad','DPI','Tipo de archivo','Peso máx (MB)','Club','Plaza','Ubicación','Vigencia','Nombre de archivo','Observaciones'];
+  const rows=[hd,['NS1','OOH','CARTELERA',12.9,7.2,'m',30,'JPG','','CLUB TOLLOCAN','Toluca','PROLONGACION 5 DE MAYO #1529','7 ene – 9 feb 2026','',''],['NS2','DOOH','PANTALLA DIGITAL',576,288,'px','','JPG',2,'CLUB PLAZA DEL ÁNGEL','Guadalajara','Av. Adolfo López Mateos Sur 2375','7 ene – 9 feb 2026','',''],['NS3','DOOH','PANTALLA',1440,960,'px','','JPG','','GRAN SUR CDMX','CDMX','Periférico Sur 4121','7 ene – 9 feb 2026','PANTALLA AZTECA GRAN SUR','']];
+  const ins=[['Cómo llenar la plantilla'],['Una fila por cada archivo que se va a entregar.'],['Ancho y Alto: solo el número. Unidad: px, m o cm.'],['DPI: solo para medidas en m o cm (si va vacío se usa el de la exportación).'],['Peso máx (MB): opcional, por ejemplo 2 para pantallas digitales.'],['Nombre de archivo: opcional; si va vacío se arma con ID, club, formato y medida.'],['Pueden usar una hoja por medio (OOH, DOOH, etc.) con estas mismas columnas.']];
+  const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=hd.map(h=>({wch:Math.max(10,h.length+2)}));XLSX.utils.book_append_sheet(wb,ws,'MATERIALES');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(ins),'INSTRUCCIONES');
+  const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+  $('#tplMsg').textContent=await saveFile('Plantilla specs materiales.xlsx',new Blob([buf]));
+});
+
+function step(n){for(let i=1;i<=4;i++)$('#st'+i).classList.toggle('on',i===n)}
+drawLayers();loadSample();
+document.fonts?.load('900 40px Montserrat').then(()=>queue()).catch(()=>{});
+}
+</script>
+</body>
+</html>
